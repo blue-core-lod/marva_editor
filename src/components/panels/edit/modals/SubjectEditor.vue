@@ -126,7 +126,7 @@
 
               <!-- Results Panel -->
               <DetailsPanel :contextData="contextData" :contextRequestInProgress="contextRequestInProgress"
-                @addClassNumber="addClassNumber" @newSearch="newSearch" />
+                @addClassNumber="addClassNumb" @newSearch="newSearch" />
 
 
 
@@ -147,7 +147,7 @@
                         class="input-single-subject subject-input" id="subject-input">
                     </form>
                     <div v-for="(c, idx) in components" :ref="'cBackground' + idx"
-                      :class="['color-holder', { 'color-holder-okay': (c.uri !== null) }, {'color-holder-literal': c.literal}, { 'color-holder-type-okay': (c.type !== null) }]"
+                      :class="['color-holder', { 'color-holder-okay': (c.uri !== null) }, {'color-holder-literal': c.literal}, { 'color-holder-type-okay': (c.type !== null), 'invalid-subdivision':  !checkValidSubdivision(idx)}]"
                       v-bind:key="idx">
                       {{ c.label }}
                     </div>
@@ -431,6 +431,11 @@ body #app {
 
 
 
+}
+
+.invalid-subdivision {
+  border-color: rgb(255 132 132 / 52%) !important;
+  background-color: rgb(255 132 132 / 25%) !important;
 }
 
 .subject-input {
@@ -946,11 +951,43 @@ export default {
     ...mapStores(usePreferenceStore),
     ...mapStores(useConfigStore),
     ...mapState(usePreferenceStore, ['diacriticUseValues', 'diacriticUse', 'diacriticPacks']),
-    ...mapState(useProfileStore, ['returnComponentByPropertyLabel', 'duplicateComponentGetId', 'isEmptyComponent']),
+    ...mapState(useProfileStore, ['returnComponentByPropertyLabel', 'duplicateComponentGetId', 'isEmptyComponent', 'addClassNumber']),
 
     ...mapWritableState(useProfileStore, ['activeProfile', 'setValueLiteral', 'activeNARStubComponent', 'lastComplexLookupString', 'searchValueLocal', 'showNacoStubCreateModal', 'returnStructureByComponentGuid']),
   },
   methods: {
+
+    checkValidSubdivision: function(idx){
+      let goodGeo = this.checkMaySubdGeog(idx)
+
+      return goodGeo
+    },
+    checkMaySubdGeog: function(idx){
+      let prev = null
+      let prevMaySubdGeog = true
+      let currentGeo = false
+      let current = this.localContextCache[this.components[idx].uri]
+
+      if (this.components[idx].invalidSubDiv && idx == this.components[idx].id){ return false }
+
+      if (current?.collections){
+        currentGeo = current.collections.includes("http://id.loc.gov/authorities/subjects/collection_GeographicSubdivisions")
+      }
+      if (idx != 0){
+        let prevUri = this.components[idx - 1].uri
+        prev = this.localContextCache[prevUri]
+        if (prev?.collections){
+          prevMaySubdGeog = prev.collections.includes("http://id.loc.gov/authorities/subjects/collection_SubdivideGeographically")
+        }
+      }
+
+      if (!prevMaySubdGeog && currentGeo){
+        this.components[idx].invalidSubDiv = true
+        return false
+      }
+
+      return true
+    },
 
     // Emitted from DetailsPanel
     // Conduct a new search on "related" term
@@ -962,63 +999,10 @@ export default {
 
     // Emitted from DetailsPanel
     // Add class number from details to Marva
-    addClassNumber: async function (classNum) {
-      // 2025454279
-      let profile = this.activeProfile
+    addClassNumb: async function (classNum) {
+      let success = await this.addClassNumber(classNum)
 
-      let label = "Classification numbers"
-      let targetComponent = null //this.returnComponentByPropertyLabel('Classification numbers')
-      let lastClassifiction
-
-      for (let rt in profile.rt){
-        for (let pt in profile.rt[rt].pt){
-          if (profile.rt[rt].pt[pt]['propertyLabel'].toLowerCase() == label.toLowerCase()){
-            if (rt.includes("lc:RT:bf2:Monograph:Work")){
-              let temp = profile.rt[rt].pt[pt]
-              let userValue = temp.userValue
-              let type = false
-                try {
-                  type = userValue["http://id.loc.gov/ontologies/bibframe/classification"][0]["@type"]
-                } catch{
-                  // empty component
-                }
-                lastClassifiction = pt
-                if (type == "http://id.loc.gov/ontologies/bibframe/ClassificationLcc" && !temp.deleted){
-                  targetComponent = temp
-                  break
-                } else if (!type){
-                  targetComponent = temp
-                  break
-                }
-            }
-          }
-        }
-      }
-
-      let newClass
-      // If no match, need to add component
-      if (!targetComponent || !this.isEmptyComponent(targetComponent)){
-        let structure = this.returnComponentByPropertyLabel('Classification numbers')
-        newClass = await this.duplicateComponentGetId(structure['@guid'], structure, "lc:RT:bf2:Monograph:Work", lastClassifiction)
-        targetComponent = profile.rt["lc:RT:bf2:Monograph:Work"].pt[newClass[0]]
-      }
-
-      let propertyPath = [
-        { level: 0, propertyURI: "http://id.loc.gov/ontologies/bibframe/classification" },
-        { level: 1, propertyURI: "http://id.loc.gov/ontologies/bibframe/classificationPortion" }
-      ]
-
-      let fieldGuid = null
-      try {
-        fieldGuid = targetComponent.userValue["http://id.loc.gov/ontologies/bibframe/classification"][0]["http://id.loc.gov/ontologies/bibframe/classificationPortion"][0]["@guid"]
-      } catch (err) {
-        fieldGuid = short.generate()
-      }
-
-      this.setValueLiteral(targetComponent['@guid'], fieldGuid, propertyPath, classNum, null, null)
-
-
-
+      return success
     },
 
     //parse complex headings so we can have complete and broken up headings
@@ -2426,6 +2410,11 @@ export default {
         }
       }
 
+      let validSubDiv = this.checkValidSubdivision(this.activeComponent.id)
+      if (!validSubDiv){
+        this.contextData.invalidGeoSub = true
+      }
+
       this.$refs.subjectInput.focus()
 
     },
@@ -2726,8 +2715,11 @@ export default {
       this.okayToAdd = false
       let allHaveURI = true
       let allHaveType = true
+      let allSubDivsValid = true
 
-      for (let c of this.components) {
+      for (let idx in this.components) {
+        this.checkValidSubdivision(idx)
+        let c = this.components[idx]
         if (!c.uri && !c.literal) {
           allHaveURI = false
         }
@@ -2735,11 +2727,18 @@ export default {
           allHaveType = false
         }
 
+        if (c.invalidSubDiv){
+          allSubDivsValid = false
+        }
+
       }
 
-      if (allHaveURI && allHaveType) {
+      if (allHaveURI && allHaveType && allSubDivsValid) {
         this.okayToAdd = true
       }
+
+      // check all components are valid subdivisions
+
       // if (allHaveURI && !allHaveType && this.components.length > 1) { // why was this here?
       //   this.okayToAdd = true
       // }
@@ -2829,7 +2828,6 @@ export default {
 
       if (this.components.length == 1 && this.components[0].complex) {
         this.showTypes = false
-
       }
 
       this.validateOkayToAdd()
@@ -3151,6 +3149,7 @@ export default {
         }
       }
 
+      console.info("add: ", this.components)
       this.$emit('subjectAdded', this.components)
     },
 

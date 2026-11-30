@@ -1,5 +1,6 @@
 import {useConfigStore} from "../stores/config";
 import {usePreferenceStore} from "../stores/preference";
+import utilsMisc from "./utils_misc";
 // ### Bluecore Start ###
 import {applyBluecoreLookupRequest, addBluecoreHeaders} from "@/bluecore/utils"; // Bluecore Plugins
 import {isLocalScratchpad, saveRecordLocal, loadRecordLocal, searchSavedRecordsLocal} from "@/bluecore/scratchpad"; // Bluecore Plugins
@@ -3487,6 +3488,7 @@ const utilsNetwork = {
 
     /**
     * Looks for instances by LCCN against ID, returns into for them to be displayed and load the resource
+    * Also takes the other identifiers the ID keyword search knows (ISBN, barcode) and a FOLIO UUID
     * @param {string} lccn - the lccn to search for
     * @return {array} - An array of {@link lccnSearchResult} results
     */
@@ -3494,11 +3496,17 @@ const utilsNetwork = {
       if (isBluecoreSearch(useConfigStore().returnUrls)) return searchInstancesBluecore(useConfigStore().returnUrls.bluecoreSearch, lccn) // ### Bluecore search the Blue Core API instead of LC (see src/bluecore/search.js)
       lccn = lccn.replaceAll(' ','')
 
+      // a FOLIO UUID is only found when it is asked for with the "folio:" prefix
+      const folioUuid = utilsMisc.returnFolioUuid(lccn)
+      if (folioUuid){
+        lccn = 'folio:' + folioUuid
+      }
+
       // ID needs the lccn to have a space between letters and the numbers
       // If there isn't one, make the adjustment
       const re = /^[a-z]{2}/g          // not sure if it's only every 2 characters
       const found = lccn.match(re)
-      if (found != null && !lccn.startsWith('in')){ // records originating FOLIO and Marva have IDs starting `in`, allow searching on those IDs
+      if (!folioUuid && found != null && !lccn.startsWith('in')){ // records originating FOLIO and Marva have IDs starting `in`, allow searching on those IDs
         lccn = lccn.slice(0,2) + " " + lccn.slice(2)
       }
 
