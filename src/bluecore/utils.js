@@ -60,6 +60,22 @@ export function isBluecoreInstancePath(input) {
   return /\/instances\//i.test(normalizedPath) && uuidOnlyPattern.test(lastSegment)
 }
 
+// True for a Blue Core Instance, Work or Hub URL
+export function isBluecoreRecordUrl(input) {
+  if (typeof input !== 'string') return false
+  const [path] = splitPathAndQuery(input)
+  const segments = path.replace(/\/+$/, '').split('/')
+  return ['instances', 'works', 'hubs'].includes(segments.at(-2)) && uuidOnlyPattern.test(segments.at(-1))
+}
+
+// Links shown after Post: placeholder links (new or imported records) go to Blue Core Search,
+// since Blue Core only gives the record its real URIs while saving.
+export function bluecorePostLinks(links, searchPage) {
+  const real = links.filter((link) => isBluecoreRecordUrl(link.url))
+  if (!searchPage || real.length === links.length) return links
+  return [...real, { type: 'record', url: searchPage, env: 'Blue Core Search' }]
+}
+
 // Normalizes UUID-only input to native /instances/{UUID}
 export function resolveBluecoreCbdUrl(input) {
   if (typeof input !== 'string') return input

@@ -114,6 +114,10 @@
 
                 </form>
 
+                <!-- ### Bluecore Start ### -->
+                <MarcImport :url-to-load="urlToLoad" @converted="(url) => { urlToLoad = url; urlToLoadIsHttp = !!url }" />
+                <!-- ### Bluecore End ### -->
+
                 <ol>
 
 
@@ -441,6 +445,7 @@ import utilsNetwork from '@/lib/utils_network';
 import utilsParse from '@/lib/utils_parse';
 import { isBluecoreUuidInput, startBluecoreResourceAutoLoad } from '@/bluecore/utils'; //Bluecore Plugin
 import { reopenFromLocalScratchpad } from '@/bluecore/scratchpad'; // Bluecore Plugin
+import MarcImport from '@/bluecore/views/MarcImport.vue'; import { getConvertedMarc } from '@/bluecore/marc-import'; // Bluecore Plugin (MARC import)
 import short from 'short-uuid'
 import TimeAgo from 'javascript-time-ago'
 import en from 'javascript-time-ago/locale/en'
@@ -459,7 +464,7 @@ const decimalTranslator = short("0123456789");
 
 
 export default {
-  components: { Splitpanes, Pane, Nav, DataTable, CopyCat },
+  components: { Splitpanes, Pane, Nav, DataTable, CopyCat, MarcImport }, // BLUECORE: MarcImport
   mixins: [navPaneHeightMixin], // keeps the nav pane height right when the window is resized
   data() {
     return {
@@ -913,7 +918,7 @@ export default {
 
       if (useLoadUrl.trim() !== '') {
         this.loadingRecord = true
-        let xml = await utilsNetwork.fetchBfdbXML(useLoadUrl)
+        let xml = getConvertedMarc(useLoadUrl) || await utilsNetwork.fetchBfdbXML(useLoadUrl) // BLUECORE: open the imported MARC record
 
         // in staging the record may not be in the preprod db (preprod-8230) but could be
         // in the testdb (preprod-8210), check there before giving up

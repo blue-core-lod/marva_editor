@@ -15,7 +15,7 @@ import { parseDimensions } from '@/lib/parseDimensions';
 // BLUECORE update start
 import { NS_BF_SOURCE } from '@/bluecore/constants';
 import { isLocalScratchpad, loadRecordLocal, forkPublishedRecordOnSave } from '@/bluecore/scratchpad'; //Bluecore Plugin
-import { handleBclupSource, isBclupSource, shouldAlertFetchError } from '@/bluecore/utils';
+import { handleBclupSource, isBclupSource, shouldAlertFetchError, bluecorePostLinks } from '@/bluecore/utils';
 import { syncDancerWorkspace } from '@/bluecore/dancer';
 // BLUECORE update end
 
@@ -3854,6 +3854,9 @@ export const useProfileStore = defineStore('profile', {
                         'env': env
                     })
                 }
+                // BLUECORE Start: no placeholder links
+                pubResuts.resourceLinks = bluecorePostLinks(pubResuts.resourceLinks, config.returnUrls.bluecoreSearchPage)
+                // BLUECORE End
             }
 
             return pubResuts

@@ -10,6 +10,7 @@ import FloatingVue from 'floating-vue'
 import { redirectToSsoIfLoggedOut } from '@/bluecore/sso' // BLUECORE
 import { installBluecoreHeaderFooter } from '@/bluecore/views/install' // BLUECORE
 import { installBluecoreSaveMenu } from '@/bluecore/views/save-menu' // BLUECORE
+import { marcImportPlugin } from '@/bluecore/marc-import' // BLUECORE
 
 import "./assets/main.css";
 import 'vue-final-modal/style.css'
@@ -23,6 +24,7 @@ const i18n = createI18n({
 
 
 const app = createApp(App);
+app.use(marcImportPlugin) // BLUECORE: $isMarcImport for EditPanel.vue
 
 app.config.errorHandler = (err, vm, info) => {
 	// Handle the error
