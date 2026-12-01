@@ -20,6 +20,7 @@ export const dev = {
   scriptshifter: 'https://bibframe.org/scriptshifter/',
   publish: apiBase, // Bluecore API: publishing saves through its /works/, /instances/ and /hubs/ routes (src/bluecore/publish.js)
   exportToCatalog: `${apiBase}export/`, // Bluecore API Endpoint (Export to Catalog)
+  marc2bibframe: `${apiBase}marc2bibframe`, // Bluecore API Endpoint (MARC import)
   bluecoreSearch: `${apiBase}search/`, // Bluecore API Endpoint (Load page instance search)
   bluecoreSearchPage: `${apiBase}search`, // Bluecore Search page (Load page title/author search link)
   validate: `${utilBase}validate/prod`, // Marva util middleware, same origin as util
@@ -51,6 +52,7 @@ export const stg = {
   scriptshifter: 'https://bibframe.org/scriptshifter/',
   publish: apiBase, // Bluecore API: publishing saves through its /works/, /instances/ and /hubs/ routes (src/bluecore/publish.js)
   exportToCatalog: `${apiBase}export/`, // Bluecore API Endpoint (Export to Catalog)
+  marc2bibframe: `${apiBase}marc2bibframe`, // Bluecore API Endpoint (MARC import)
   bluecoreSearch: `${apiBase}search/`, // Bluecore API Endpoint (Load page instance search)
   bluecoreSearchPage: `${apiBase}search`, // Bluecore Search page (Load page title/author search link)
   validate: `${utilBase}validate/prod`, // Marva util middleware, same origin as util
@@ -82,6 +84,7 @@ export const prod = {
   scriptshifter: 'https://bibframe.org/scriptshifter/',
   publish: apiBase, // Bluecore API: publishing saves through its /works/, /instances/ and /hubs/ routes (src/bluecore/publish.js)
   exportToCatalog: `${apiBase}export/`, // Bluecore API Endpoint (Export to Catalog)
+  marc2bibframe: `${apiBase}marc2bibframe`, // Bluecore API Endpoint (MARC import)
   bluecoreSearch: `${apiBase}search/`, // Bluecore API Endpoint (Load page instance search)
   bluecoreSearchPage: `${apiBase}search`, // Bluecore Search page (Load page title/author search link)
   validate: `${utilBase}validate/prod`, // Marva util middleware, same origin as util

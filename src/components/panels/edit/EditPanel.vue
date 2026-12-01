@@ -18,13 +18,19 @@
         <template v-if="panelInstanceMode == true && (profileName.indexOf(':Instance') > -1 || profileName.indexOf(':Item') > -1)">
           <template v-if="profileName.includes(':Instance') && (!layoutActiveFilter || (layoutActiveFilter && Object.keys(layoutActiveFilter['properties']).includes(profileName))) && showResourceBanner(profileName)">
                 <div class="instanceInfoWrapper" :title="instanceOfWork(profileName) ? 'Instance of: ' + instanceOfWork(profileName) : null">
-                    <span class="instanceIdentifer">{{ instanceLabel(profileName) }}: {{ activeProfile.rt[profileName].URI.split("/").at(-1) }}</span>
+                    <!-- ### Bluecore Start ### -->
+                    <span v-if="$isMarcImport(activeProfile)" class="instanceIdentifer">{{ instanceLabel(profileName) }}: MARC Import</span>
+                    <!-- ### Bluecore End ### -->
+                    <span v-else class="instanceIdentifer">{{ instanceLabel(profileName) }}: {{ activeProfile.rt[profileName].URI.split("/").at(-1) }}</span>
                     <button class="instanceDeleteButton" v-if="showDeleteInstanceButton(profileName)" @click="showDeleteInstanceModal(profileName)">Delete Instance</button>
                 </div>
           </template>
           <template v-if="profileName.includes(':Item') && (!layoutActiveFilter || (layoutActiveFilter && Object.keys(layoutActiveFilter['properties']).includes(profileName))) && showResourceBanner(profileName)">
                 <div class="instanceInfoWrapper">
-                    <span class="instanceIdentifer">{{ instanceLabel(profileName) }}: {{ activeProfile.rt[profileName].URI.split("/").at(-1) }}</span>
+                    <!-- ### Bluecore Start ### -->
+                    <span v-if="$isMarcImport(activeProfile)" class="instanceIdentifer">{{ instanceLabel(profileName) }}: MARC Import</span>
+                    <!-- ### Bluecore End ### -->
+                    <span v-else class="instanceIdentifer">{{ instanceLabel(profileName) }}: {{ activeProfile.rt[profileName].URI.split("/").at(-1) }}</span>
                     <button class="instanceDeleteButton" v-if="showDeleteInstanceButton(profileName)" @click="showDeleteInstanceModal(profileName)">Delete Item</button>
                 </div>
           </template>
@@ -71,28 +77,40 @@
       <template v-if="panelInstanceMode == false">
         <template v-if="profileName.includes(':Work') && (!layoutActiveFilter || (layoutActiveFilter && Object.keys(layoutActiveFilter['properties']).includes(profileName))) && showResourceBanner(profileName)">
             <div class="instanceInfoWrapper">
-                <span class="instanceIdentifer">Work: {{ activeProfile.rt[profileName].URI.split("/").at(-1) }}</span>
+                <!-- ### Bluecore Start ### -->
+                <span v-if="$isMarcImport(activeProfile)" class="instanceIdentifer">Work: MARC Import</span>
+                <!-- ### Bluecore End ### -->
+                <span v-else class="instanceIdentifer">Work: {{ activeProfile.rt[profileName].URI.split("/").at(-1) }}</span>
                 <label v-if="switchInBanner" class="resource-switch" title="Switch Resource">
                     <span class="material-icons">swap_horiz</span>
                     <span class="resource-switch-label">Switch Resource</span>
                     <span class="material-icons resource-switch-arrow">expand_more</span>
                     <select @change="switchResource($event)" aria-label="Switch Resource">
                         <option value="" disabled selected>Switch Resource</option>
-                        <option v-for="switchName in activeProfile.rtOrder" :key="switchName" :value="switchName" :disabled="switchName == activeResourceName">{{ resourceTypeLabel(switchName) }}: {{ activeProfile.rt[switchName].URI.split("/").at(-1) }}</option>
+                        <!-- ### Bluecore Start ### -->
+                        <template v-if="$isMarcImport(activeProfile)"><option v-for="switchName in activeProfile.rtOrder" :key="switchName" :value="switchName" :disabled="switchName == activeResourceName">{{ resourceTypeLabel(switchName) }}: MARC Import</option></template>
+                        <!-- ### Bluecore End ### -->
+                        <option v-else v-for="switchName in activeProfile.rtOrder" :key="switchName" :value="switchName" :disabled="switchName == activeResourceName">{{ resourceTypeLabel(switchName) }}: {{ activeProfile.rt[switchName].URI.split("/").at(-1) }}</option>
                     </select>
                 </label>
             </div>
         </template>
         <template v-if="profileName.includes(':Instance') && !panelDualEdit && (!layoutActiveFilter || (layoutActiveFilter && Object.keys(layoutActiveFilter['properties']).includes(profileName))) && showResourceBanner(profileName)">
             <div class="instanceInfoWrapper" :title="instanceOfWork(profileName) ? 'Instance of: ' + instanceOfWork(profileName) : null">
-                <span class="instanceIdentifer">{{ instanceLabel(profileName) }}: {{ activeProfile.rt[profileName].URI.split("/").at(-1) }}</span>
+                <!-- ### Bluecore Start ### -->
+                <span v-if="$isMarcImport(activeProfile)" class="instanceIdentifer">{{ instanceLabel(profileName) }}: MARC Import</span>
+                <!-- ### Bluecore End ### -->
+                <span v-else class="instanceIdentifer">{{ instanceLabel(profileName) }}: {{ activeProfile.rt[profileName].URI.split("/").at(-1) }}</span>
                 <label v-if="switchInBanner" class="resource-switch" title="Switch Resource">
                     <span class="material-icons">swap_horiz</span>
                     <span class="resource-switch-label">Switch Resource</span>
                     <span class="material-icons resource-switch-arrow">expand_more</span>
                     <select @change="switchResource($event)" aria-label="Switch Resource">
                         <option value="" disabled selected>Switch Resource</option>
-                        <option v-for="switchName in activeProfile.rtOrder" :key="switchName" :value="switchName" :disabled="switchName == activeResourceName">{{ resourceTypeLabel(switchName) }}: {{ activeProfile.rt[switchName].URI.split("/").at(-1) }}</option>
+                        <!-- ### Bluecore Start ### -->
+                        <template v-if="$isMarcImport(activeProfile)"><option v-for="switchName in activeProfile.rtOrder" :key="switchName" :value="switchName" :disabled="switchName == activeResourceName">{{ resourceTypeLabel(switchName) }}: MARC Import</option></template>
+                        <!-- ### Bluecore End ### -->
+                        <option v-else v-for="switchName in activeProfile.rtOrder" :key="switchName" :value="switchName" :disabled="switchName == activeResourceName">{{ resourceTypeLabel(switchName) }}: {{ activeProfile.rt[switchName].URI.split("/").at(-1) }}</option>
                     </select>
                 </label>
                 <button class="instanceDeleteButton" v-if="showDeleteInstanceButton(profileName)" @click="showDeleteInstanceModal(profileName)">Delete Instance</button>
@@ -101,14 +119,20 @@
 
         <template v-if="profileName.includes(':Item') && !panelDualEdit && (!layoutActiveFilter || (layoutActiveFilter && Object.keys(layoutActiveFilter['properties']).includes(profileName))) && showResourceBanner(profileName)">
             <div class="instanceInfoWrapper">
-                <span class="instanceIdentifer">{{ instanceLabel(profileName) }}: {{ activeProfile.rt[profileName].URI.split("/").at(-1) }}</span>
+                <!-- ### Bluecore Start ### -->
+                <span v-if="$isMarcImport(activeProfile)" class="instanceIdentifer">{{ instanceLabel(profileName) }}: MARC Import</span>
+                <!-- ### Bluecore End ### -->
+                <span v-else class="instanceIdentifer">{{ instanceLabel(profileName) }}: {{ activeProfile.rt[profileName].URI.split("/").at(-1) }}</span>
                 <label v-if="switchInBanner" class="resource-switch" title="Switch Resource">
                     <span class="material-icons">swap_horiz</span>
                     <span class="resource-switch-label">Switch Resource</span>
                     <span class="material-icons resource-switch-arrow">expand_more</span>
                     <select @change="switchResource($event)" aria-label="Switch Resource">
                         <option value="" disabled selected>Switch Resource</option>
-                        <option v-for="switchName in activeProfile.rtOrder" :key="switchName" :value="switchName" :disabled="switchName == activeResourceName">{{ resourceTypeLabel(switchName) }}: {{ activeProfile.rt[switchName].URI.split("/").at(-1) }}</option>
+                        <!-- ### Bluecore Start ### -->
+                        <template v-if="$isMarcImport(activeProfile)"><option v-for="switchName in activeProfile.rtOrder" :key="switchName" :value="switchName" :disabled="switchName == activeResourceName">{{ resourceTypeLabel(switchName) }}: MARC Import</option></template>
+                        <!-- ### Bluecore End ### -->
+                        <option v-else v-for="switchName in activeProfile.rtOrder" :key="switchName" :value="switchName" :disabled="switchName == activeResourceName">{{ resourceTypeLabel(switchName) }}: {{ activeProfile.rt[switchName].URI.split("/").at(-1) }}</option>
                     </select>
                 </label>
                 <button class="instanceDeleteButton" v-if="showDeleteInstanceButton(profileName)" @click="showDeleteInstanceModal(profileName)">Delete Item</button>
